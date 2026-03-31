@@ -1,0 +1,81 @@
+import mongoose, { Schema, model, Document, models } from 'mongoose';
+import bcrypt from 'bcrypt';
+
+// Interface User inline (alignée user.ts front)
+interface UserInterface {
+  id: string;
+  nom: string;
+  prenom: string;
+  email: string;
+  photo?: string;
+  role: 'visiteur' | 'utilisateur' | 'admin';
+  actif: boolean;
+  consentement: boolean;
+  preferences?: Record<string, any>;
+  dateNaissance: Date;
+  motDePasse?: string;
+  resetToken?: string;
+  resetTokenExpiry?: Date;
+  créeLe: Date;
+  misÀJourLe: Date;
+}
+
+// Mongoose Document + méthodes instance
+interface UserDocument extends UserInterface, Document {
+  comparePassword(candidatePassword: string): Promise<boolean>;
+}
+
+const userSchema = new Schema<UserDocument>(
+  {
+    nom:        { type: String, required: true, trim: true, maxlength: 50 },
+    prenom:     { type: String, required: true, trim: true, maxlength: 50 },
+    email:      {
+      type: String,
+      required: true,
+      unique: true,
+      lowercase: true,
+      match: [/^[\w.-]+@([\w-]+\.)+[\w-]{2,4}$/, 'Email invalide (R2)']
+    },
+    photo:      { type: String },
+    role:       {
+      type: String,
+      enum: ['visiteur', 'utilisateur', 'admin'],
+      default: 'utilisateur'
+    },
+    actif:        { type: Boolean, default: true },       // R8 soft-delete
+    consentement: { type: Boolean, required: true },      // RGPD
+    preferences:  { type: mongoose.Schema.Types.Mixed, default: {} },
+    dateNaissance:{ type: Date, required: true },
+    motDePasse:   { type: String, required: true, minlength: 12 }, // R2
+    resetToken:      { type: String },
+    resetTokenExpiry:{ type: Date }
+  },
+  {
+    timestamps: { createdAt: 'créeLe', updatedAt: 'misÀJourLe' }
+  }
+);
+
+// Bcrypt hash au save (sync = pas d'erreur next) R2
+userSchema.pre('save', function (this: UserDocument, next) {
+  if (this.isModified('motDePasse') && this.motDePasse) {
+    this.motDePasse = bcrypt.hashSync(this.motDePasse, 12);
+  }
+  next();
+});
+
+// Méthode comparePassword R3 login
+userSchema.methods.comparePassword = async function (
+  this: UserDocument,
+  candidatePassword: string
+): Promise<boolean> {
+  return bcrypt.compare(candidatePassword, this.motDePasse!);
+};
+
+// Indexes perfs + RGPD
+userSchema.index({ email: 1 });
+userSchema.index({ role: 1, actif: 1 });
+
+const User = models.User || model<UserDocument>('User', userSchema);
+
+export default User;
+export type { UserDocument, UserInterface };

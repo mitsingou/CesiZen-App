@@ -1,23 +1,38 @@
 {
   "name": "cesizen-back",
   "version": "1.0.0",
-  "main": "server.js",
-  "type": "commonjs",
+  "description": "",
+  "main": "src/server.ts",
+  "type": "module",
   "scripts": {
-    "start": "node server.js",
-  "dev": "npx nodemon server.js",
-  "test": "jest"
+    "dev": "nodemon --exec tsx src/server.ts",
+    "build": "tsc && node dist/server.js",
+    "start": "node dist/server.js"
   },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
   "dependencies": {
-    "bcrypt": "^5.1.1",
-    "cors": "^2.8.5",
-    "dotenv": "^16.4.5",
+    "@types/mongoose": "^5.11.96",
+    "bcryptjs": "^2.4.3",
+    "cors": "^2.8.6",
+    "dotenv": "^16.6.1",
     "express": "^4.19.2",
-    "helmet": "^7.1.0",
+    "express-rate-limit": "^7.4.0",
+    "helmet": "^7.2.0",
     "jsonwebtoken": "^9.0.2",
-    "mongoose": "^8.3.1"
+    "mongoose": "^8.23.0"
   },
   "devDependencies": {
-    "nodemon": "^3.0.2"
+    "@types/bcryptjs": "^2.4.6",
+    "@types/cors": "^2.8.17",
+    "@types/dotenv": "^6.1.1",
+    "@types/express": "^4.17.21",
+    "@types/jsonwebtoken": "^9.0.6",
+    "@types/node": "^22.5.5",
+    "nodemon": "^3.1.4",
+    "ts-node": "^10.9.2",
+    "tsx": "^4.21.0",
+    "typescript": "^5.5.4"
   }
 }
